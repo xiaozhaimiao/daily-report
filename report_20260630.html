@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>持仓日报 2026-06-30</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #1a1a1a; padding: 20px; }
+.container { max-width: 960px; margin: 0 auto; }
+.header { background: #1a1a1a; color: white; border-radius: 12px; padding: 24px 28px; margin-bottom: 20px; }
+.header-title { font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+.header-date { font-size: 13px; color: #888; }
+.header-summary { margin-top: 12px; font-size: 13px; color: #ccc; line-height: 1.6; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.metric { background: white; border-radius: 10px; padding: 16px; border: 0.5px solid #e0e0e0; }
+.metric-label { font-size: 12px; color: #888; margin-bottom: 6px; }
+.metric-value { font-size: 24px; font-weight: 500; }
+.section-title { font-size: 15px; font-weight: 500; color: #1a1a1a; margin: 20px 0 10px; }
+.stock-card { background: white; border: 0.5px solid #e0e0e0; border-radius: 12px; padding: 16px 20px; margin-bottom: 10px; }
+.stock-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; gap: 12px; }
+.stock-name { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+.stock-meta { margin: 4px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.meta-item { font-size: 12px; color: #555; }
+.stock-detail { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.detail-item { font-size: 11px; color: #777; background: #f8f8f8; padding: 2px 8px; border-radius: 4px; }
+.badge { font-size: 11px; padding: 4px 12px; border-radius: 6px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+.badge-bull { background: #e6f7ef; color: #0f6e56; }
+.badge-bear { background: #fce8e8; color: #a32d2d; }
+.badge-neutral { background: #f0f0f0; color: #555; }
+.val-badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+.val-low { background: #e6f7ef; color: #0f6e56; }
+.val-high { background: #fce8e8; color: #a32d2d; }
+.val-mid { background: #fff8e6; color: #856f00; }
+.analyst-tag { font-size: 11px; color: #555; background: #f0f0f0; padding: 2px 8px; border-radius: 4px; }
+.news-section { border-top: 0.5px solid #f0f0f0; padding-top: 8px; }
+.tech-block { background: #f8f9fa; border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
+.tech-title { font-size: 11px; font-weight: 500; color: #888; margin-bottom: 6px; }
+.tech-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; font-size: 12px; border-bottom: 0.5px solid #f0f0f0; }
+.tech-row:last-child { border-bottom: none; }
+.tech-label { color: #888; font-size: 11px; flex-shrink: 0; margin-right: 8px; }
+.tech-divider { border-top: 1px dashed #e0e0e0; margin: 4px 0; }
+.news-item { display: flex; gap: 8px; padding: 6px 0; border-bottom: 0.5px solid #f8f8f8; font-size: 13px; }
+.news-item:last-child { border-bottom: none; }
+.dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.dot-bull { background: #1D9E75; }
+.dot-bear { background: #E24B4A; }
+.dot-neutral { background: #aaa; }
+.news-text { color: #333; line-height: 1.6; }
+.news-tag { font-size: 11px; margin-top: 2px; }
+.tag-bull { color: #0f6e56; }
+.tag-bear { color: #a32d2d; }
+.tag-neutral { color: #888; }
+.sector-tag { display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #eef0fb; color: #3C3489; }
+.table-wrap { background: white; border: 0.5px solid #e0e0e0; border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #f8f8f8; padding: 10px 14px; text-align: left; font-weight: 500; font-size: 12px; color: #888; border-bottom: 0.5px solid #e0e0e0; }
+td { padding: 10px 14px; border-bottom: 0.5px solid #f0f0f0; color: #333; vertical-align: top; line-height: 1.6; }
+tr:last-child td { border-bottom: none; }
+.ok { color: #0f6e56; font-weight: 500; }
+.warn { color: #a32d2d; font-weight: 500; }
+.conclusion { background: white; border-radius: 12px; border: 0.5px solid #e0e0e0; padding: 16px 20px; font-size: 14px; color: #333; line-height: 1.7; margin-bottom: 20px; }
+.full-analysis { background: white; border-radius: 12px; border: 0.5px solid #e0e0e0; padding: 20px; font-size: 13px; line-height: 1.8; color: #333; white-space: pre-wrap; }
+.ai-advice { background: linear-gradient(135deg, #f0f4ff 0%, #e8f5e9 100%); border-left: 3px solid #4a6cf7; border-radius: 8px; padding: 10px 14px; margin-top: 8px; font-size: 12px; color: #333; line-height: 1.7; }
+.ai-icon { margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="header-title">持仓每日仪表盘</div>
+        <div class="header-date">2026-06-30 · AI算力 + 航天科技持仓跟踪 · 共22只股票</div>
+        <div class="header-summary">
+            今日最重要：SpaceX IPO首日创1.8百万份合约交易历史记录，商业航天市场认知升温<br>
+            明日关注：高位回调风险，观察NVDA估值与资金流出动向
+        </div>
+    </div>
+    <div class="grid">
+        <div class="metric"><div class="metric-label">持仓股数</div><div class="metric-value">22</div></div>
+        <div class="metric"><div class="metric-label">长线利好信号</div><div class="metric-value" style="color:#0f6e56">3</div></div>
+        <div class="metric"><div class="metric-label">长线利空信号</div><div class="metric-value" style="color:#a32d2d">0</div></div>
+        <div class="metric"><div class="metric-label">市场情绪</div><div class="metric-value" style="font-size:16px;padding-top:4px;color:#0f6e56">偏乐观</div></div>
+    </div>
+    <div class="section-title">持仓个股当日动态</div>
+    
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">NVDA <span style="font-weight:400;font-size:13px;color:#555">英伟达 · NVIDIA Corporation</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">A类-核心仓</span>
+                        <span class="val-badge val-high">估值高位</span>
+                        <span class="analyst-tag">分析师：买入</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 全球GPU算力芯片霸主，AI服务器核心硬件供应商，市占率约80%+</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：台积电（代工）、SK海力士（HBM存储）</span>
+                        <span class="detail-item">⬇ 下游：微软、谷歌、亚马逊、Meta</span>
+                        <span class="detail-item">⚔ 竞品：AMD、英特尔</span>
+                        <span class="detail-item">🏰 护城河：寡头垄断，CUDA生态护城河极深</span>
+                    </div>
+                </div>
+                <span class="badge badge-bull">长线利好</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">持续偏空🔴 · 仍在下跌轨道，不建议追高 DIF=-3.888 DEA=-2.022</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=37.5 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#0f6e56;">K=19.7 D=25.5 J=8.0 超卖🟢</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$223.83 中轨$206.92 下轨$190.0 → 中轨下方（偏弱）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">0.61%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$81.61B (环比+19.8%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$58.32B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$6.53</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">74.9%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">71.5%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PE市盈率 ✅基本可靠（股价÷每股收益）</span><span style="color:#555;">29.9倍</span></div><div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">24.2倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#0f6e56;font-weight:500;">0.59 (低估🟢，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">114.3%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">52.7%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#a32d2d;font-weight:500;">82% (历史高位⚠️)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#555;font-weight:500;">0.79 注意⚠️（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#0f6e56;">$46.34B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#0f6e56;">6.6%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#555;">1.3%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Blackrock Inc.: 1925.5M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 1538.6M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">State Street Corporation: 993.9M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-18 STEVENS MA 卖出🔴 885,000股 @$210.2</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-04 STEVENS MA 卖出🔴 1,000,000股 @$221.1</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-03 NEAL STEPH 卖出🔴 15,500股 @$215.7</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>AI芯片市占率80%稳固服务器地位，财报业绩远超预期。长期AI发展仍处加速阶段，需求逻辑完好。</div>
+            <div class="news-section">
+            <div class="news-item">
+                <div class="dot dot-bull"></div>
+                <div class="news-text">三星与SK海力士在韩国启动大规模AI投资计划约8800亿美元，间接利好英伟达GPU需求
+                    <div class="news-tag tag-bull">长线利好</div>
+                </div>
+            </div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">AVGO <span style="font-weight:400;font-size:13px;color:#555">博通 · Broadcom Inc.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">A类-核心仓</span>
+                        <span class="val-badge val-high">估值高位</span>
+                        <span class="analyst-tag">分析师：买入</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 ASIC定制芯片、CPO光芯片、高端网络交换芯片龙头</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：台积电（代工）</span>
+                        <span class="detail-item">⬇ 下游：谷歌、Meta、字节跳动</span>
+                        <span class="detail-item">⚔ 竞品：迈威尔科技（MRVL）</span>
+                        <span class="detail-item">🏰 护城河：定制芯片壁垒高，客户粘性强</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">持续偏空🔴 · 仍在下跌轨道，不建议追高 DIF=-10.219 DEA=-7.11</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=42.7 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#555;">K=20.9 D=27.2 J=8.5 正常</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$466.17 中轨$399.52 下轨$332.87 → 中轨下方（偏弱）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">0.49%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$22.19B (环比+14.9%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$9.31B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$6.02</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">69.5%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">42.0%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PE市盈率 ✅基本可靠（股价÷每股收益）</span><span style="color:#555;">61.9倍</span></div><div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">20.2倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#0f6e56;font-weight:500;">0.66 (低估🟢，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">37.3%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">12.1%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#a32d2d;font-weight:500;">75% (历史高位⚠️)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#0f6e56;font-weight:500;">1.15 良好（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#0f6e56;">$27.21B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#555;">74.0%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#555;">1.3%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Blackrock Inc.: 385.9M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 308.0M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">State Street Corporation: 191.4M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-24 SAMUELI HE 卖出🔴 654,241股 @$382.1</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-17 BRAZEAL MA 卖出🔴 8,152股 @$389.6</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-11 YOU HARRY  卖出🔴 1,000股 @$373.6</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>AI定制芯片与网络交换芯片双轮驱动增长，VMware整合带来稳定现金流。长期受益于AI基础设施扩张。</div>
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">TSM <span style="font-weight:400;font-size:13px;color:#555">台积电 · Taiwan Semiconductor Manufacturing Company</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">A类-核心仓</span>
+                        <span class="val-badge val-mid">估值合理</span>
+                        <span class="analyst-tag">分析师：买入</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 全球最先进晶圆代工厂，CoWoS先进封装技术垄断者</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：ASML（光刻机）、应用材料</span>
+                        <span class="detail-item">⬇ 下游：英伟达、苹果、AMD、高通</span>
+                        <span class="detail-item">⚔ 竞品：三星、英特尔代工</span>
+                        <span class="detail-item">🏰 护城河：全球唯一量产3nm/2nm，技术壁垒极高</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">持续偏空🔴 · 仍在下跌轨道，不建议追高 DIF=9.78 DEA=10.153</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=58.2 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#555;">K=47.8 D=50.9 J=41.6 正常</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$464.44 中轨$435.42 下轨$406.4 → 中轨上方（偏强）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">0.29%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$34816.98B[0:1换算] (环比+8.4%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$17575.13B[0:1换算]</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$12.15</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">66.2%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">50.5%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PE市盈率 ✅基本可靠（股价÷每股收益）</span><span style="color:#555;">37.5倍</span></div><div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">102.5倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#555;font-weight:500;">1.36 (合理，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">36.2%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">17.3%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#a32d2d;font-weight:500;">97% (历史高位⚠️)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#0f6e56;font-weight:500;">1.23 优质🟢（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#0f6e56;">$22078.16B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#0f6e56;">18.4%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#555;">0.5%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">FMR, LLC: 60.4M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Capital World Investors: 32.9M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Sanders Capital, LLC: 28.1M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-20 TIEN BOR-Z 卖出🔴 17股 @$395.2</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-04-28 TIEN BOR-Z 卖出🔴 20股 @$388.0</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-03-31 BURNS URSU 卖出🔴 1,000股 @$322.1</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>全球先进制程代工垄断地位稳固，AI芯片需求推动CoWoS先进封装产能持续扩张。7月16日财报为下一催化剂。</div>
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">MU <span style="font-weight:400;font-size:13px;color:#555">美光科技 · Micron Technology Inc.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">A类-核心仓</span>
+                        <span class="val-badge val-mid">估值合理</span>
+                        <span class="analyst-tag">分析师：买入</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 美国唯一HBM存储芯片厂商，DRAM/NAND闪存龙头</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：台积电（部分代工）</span>
+                        <span class="detail-item">⬇ 下游：英伟达、苹果、数据中心</span>
+                        <span class="detail-item">⚔ 竞品：SK海力士、三星</span>
+                        <span class="detail-item">🏰 护城河：美国本土HBM唯一供应商</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">死叉出现🔴 · 短线动能刚转弱，注意回调风险 DIF=93.565 DEA=94.752</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=60.2 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#555;">K=63.3 D=67.1 J=55.7 正常</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$1229.56 中轨$1044.12 下轨$858.69 → 中轨上方（偏强）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">5.3%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$41.46B (环比+73.7%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$28.24B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$44.69（重算，原值$44.78存疑）</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">84.6%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">68.1%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PE市盈率 ✅基本可靠（股价÷每股收益）</span><span style="color:#555;">25.6倍</span></div><div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">17.8倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#0f6e56;font-weight:500;">0.17 (低估🟢，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">66.6%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">34.9%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#a32d2d;font-weight:500;">94% (历史高位⚠️)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#0f6e56;font-weight:500;">1.02 良好（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#0f6e56;">$7.64B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#0f6e56;">6.3%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#555;">3.7%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Blackrock Inc.: 103.1M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 73.1M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">State Street Corporation: 52.2M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-29 MEHROTRA S 卖出🔴 37,439股 @$960.4</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-29 MEHROTRA S 卖出🔴 2,561股 @$975.6</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-11 GOMO STEVE 卖出🔴 2,000股 @$787.0</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>HBM3E供不应求，AI服务器对高带宽内存需求强劲。三星SK海力士AI投资验证存储行业景气度。</div>
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">VRT <span style="font-weight:400;font-size:13px;color:#555">维谛技术 · Vertiv Holdings Co.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-成长仓</span>
+                        <span class="val-badge val-high">估值高位</span>
+                        <span class="analyst-tag">分析师：买入</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 数据中心AI配电、液冷温控设备全球龙头</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：铜、铝等原材料</span>
+                        <span class="detail-item">⬇ 下游：微软、谷歌、亚马逊</span>
+                        <span class="detail-item">⚔ 竞品：施耐德电气、伊顿</span>
+                        <span class="detail-item">🏰 护城河：AI液冷需求爆发，订单积压创历史新高</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">死叉出现🔴 · 短线动能刚转弱，注意回调风险 DIF=-1.114 DEA=-1.053</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=51.6 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#555;">K=33.4 D=46.6 J=7.0 正常</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$348.97 中轨$313.81 下轨$278.66 → 中轨下方（偏弱）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">1.69%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$2.65B (环比-8.0%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$0.39B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$3.98</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">37.7%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">14.7%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PE市盈率 ✅基本可靠（股价÷每股收益）</span><span style="color:#555;">77.1倍</span></div><div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">29.8倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#555;font-weight:500;">1.52 (合理，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">45.1%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">11.1%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#a32d2d;font-weight:500;">81% (历史高位⚠️)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#0f6e56;font-weight:500;">1.65 优质🟢（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#0f6e56;">$1.96B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#555;">76.9%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#555;">3.9%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Blackrock Inc.: 37.2M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 24.9M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Portfolio Management LLC: 17.9M股 (占比缺失⚠️)</span></div>
+                
+                
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>数据中心液冷与电力管理龙头，受益于AI算力扩张对散热需求的指数级增长。订单能见度高。</div>
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">MRVL <span style="font-weight:400;font-size:13px;color:#555">迈威尔科技 · Marvell Technology Inc.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-成长仓</span>
+                        <span class="val-badge val-mid">估值合理</span>
+                        <span class="analyst-tag">分析师：买入</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 光互联芯片、ASIC定制芯片、CPO配套网络芯片</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：台积电（代工）</span>
+                        <span class="detail-item">⬇ 下游：亚马逊AWS、谷歌</span>
+                        <span class="detail-item">⚔ 竞品：博通（AVGO）</span>
+                        <span class="detail-item">🏰 护城河：云厂商定制ASIC第二大供应商</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">持续偏空🔴 · 仍在下跌轨道，不建议追高 DIF=19.297 DEA=25.203</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=47.5 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#555;">K=30.7 D=39.5 J=13.3 正常</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$325.74 中轨$281.88 下轨$238.02 → 中轨下方（偏弱）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">3.55%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$2.42B (环比+9.0%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$0.03B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$2.91</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">52.1%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">1.4%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PE市盈率 ✅基本可靠（股价÷每股收益）</span><span style="color:#555;">95.4倍</span></div><div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">13.4倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#555;font-weight:500;">1.51 (合理，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">16.0%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">3.8%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#a32d2d;font-weight:500;">86% (历史高位⚠️)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#555;font-weight:500;">0.81 良好（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#0f6e56;">$2.27B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#0f6e56;">29.0%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#555;">5.3%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">FMR, LLC: 131.3M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Blackrock Inc.: 63.8M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 39.1M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-23 DURN DANIE 卖出🔴 2,250股 @$281.0</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-16 BHARATHI S 卖出🔴 2,231股 @$299.1</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-15 BHARATHI S 卖出🔴 4,713股 @$nan</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>定制AI ASIC与光互联芯片双引擎驱动，云厂商自研芯片趋势下核心受益标的。</div>
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">TSLA <span style="font-weight:400;font-size:13px;color:#555">特斯拉 · Tesla Inc.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-成长仓</span>
+                        <span class="val-badge val-high">估值高位</span>
+                        <span class="analyst-tag">分析师：中性</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 AI下游标的，FSD自动驾驶+Optimus人形机器人平台化</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：英伟达（AI训练芯片）、松下（电池）</span>
+                        <span class="detail-item">⬇ 下游：全球消费者、企业机器人采购方</span>
+                        <span class="detail-item">⚔ 竞品：比亚迪、Figure/Boston Dynamics</span>
+                        <span class="detail-item">🏰 护城河：全球最大AI训练车队数据壁垒</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">持续偏空🔴 · 仍在下跌轨道，不建议追高 DIF=-5.492 DEA=-4.224</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=51.0 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#555;">K=45.6 D=34.0 J=68.8 正常</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$430.56 中轨$400.36 下轨$370.15 → 中轨上方（偏强）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">1.52%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$22.39B (环比-10.1%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$0.48B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$1.10</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">21.1%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">2.1%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PE市盈率 ✅基本可靠（股价÷每股收益）</span><span style="color:#555;">374.4倍</span></div><div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">18.8倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#a32d2d;font-weight:500;">5.56 (高估⚠️，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">4.9%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">2.2%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#a32d2d;font-weight:500;">80% (历史高位⚠️)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#0f6e56;font-weight:500;">4.28 优质🟢（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#0f6e56;">$5.25B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#0f6e56;">18.7%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#555;">2.3%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Blackrock Inc.: 208.1M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 182.9M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">State Street Corporation: 114.7M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-08 TANEJA VAI 卖出🔴 2,605股 @$402.3</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-05 TANEJA VAI 卖出🔴 6,538股 @$nan</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-13 TANEJA VAI 卖出🔴 3,000股 @$450.0</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>自动驾驶FSD与Optimus机器人为长期估值支撑，但核心汽车业务面临竞争压力。7月23日财报为关键验证节点。</div>
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">ETN <span style="font-weight:400;font-size:13px;color:#555">伊顿 · Eaton Corporation plc</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-成长仓</span>
+                        <span class="val-badge val-high">估值高位</span>
+                        <span class="analyst-tag">分析师：买入</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 数据中心配电设备、电网升级方案，受益AI电力基建大扩张</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：铜、钢等原材料</span>
+                        <span class="detail-item">⬇ 下游：数据中心建设方、电网运营商</span>
+                        <span class="detail-item">⚔ 竞品：施耐德电气、维谛技术</span>
+                        <span class="detail-item">🏰 护城河：百年电气巨头，配电设备全球前三</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">持续偏多🟢 · 已在上涨轨道，动能稳定 DIF=2.956 DEA=2.931</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=51.6 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#555;">K=39.3 D=51.8 J=14.2 正常</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$432.87 中轨$407.07 下轨$381.27 → 中轨上方（偏强）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">0.42%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$7.45B (环比+5.6%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$0.87B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$10.23</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">35.6%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">11.6%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PE市盈率 ✅基本可靠（股价÷每股收益）</span><span style="color:#555;">39.9倍</span></div><div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">8.0倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#a32d2d;font-weight:500;">3.04 (高估⚠️，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">20.8%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">7.0%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#a32d2d;font-weight:500;">91% (历史高位⚠️)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#0f6e56;font-weight:500;">1.19 良好（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#0f6e56;">$2.65B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#555;">110.5%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#555;">2.4%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Blackrock Inc.: 30.5M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 25.2M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">JPMORGAN CHASE & CO: 19.3M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-22 THOMPSON D 卖出🔴 167股 @$385.0</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-13 GALVAO ANT 卖出🔴 494股 @$405.9</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-11 JOHNSON GE 卖出🔴 961股 @$406.0</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>电力管理龙头受益于AI数据中心与电气化双重趋势，订单积压量创新高支撑未来增长。</div>
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">MSFT <span style="font-weight:400;font-size:13px;color:#555">微软 · Microsoft Corporation</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-防守成长仓</span>
+                        <span class="val-badge val-high">估值高位</span>
+                        <span class="analyst-tag">分析师：买入</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 Azure云计算全球第二，Copilot AI全系产品整合，OpenAI最大股东</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：英伟达（GPU）、OpenAI</span>
+                        <span class="detail-item">⬇ 下游：全球企业客户、个人用户</span>
+                        <span class="detail-item">⚔ 竞品：亚马逊AWS、谷歌云</span>
+                        <span class="detail-item">🏰 护城河：Office+Azure+Teams企业生态锁定</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">持续偏空🔴 · 仍在下跌轨道，不建议追高 DIF=-13.41 DEA=-10.081</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=31.5 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#555;">K=27.2 D=18.3 J=45.0 正常</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$450.78 中轨$396.02 下轨$341.27 → 中轨下方（偏弱）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">0.68%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$82.89B (环比+2.0%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$31.78B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$16.78</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">67.6%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">38.3%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PE市盈率 ✅基本可靠（股价÷每股收益）</span><span style="color:#555;">22.0倍</span></div><div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">6.6倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#555;font-weight:500;">1.15 (合理，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">34.0%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">14.8%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#555;font-weight:500;">49% (历史中位)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#0f6e56;font-weight:500;">1.36 优质🟢（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#0f6e56;">$37.01B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#0f6e56;">30.3%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#555;">1.3%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Blackrock Inc.: 593.3M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 482.6M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">State Street Corporation: 306.7M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-10 NUMOTO TAK 卖出🔴 4,500股 @$402.8</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-08 NUMOTO TAK 卖出🔴 2,500股 @$412.4</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-01 ALTHOFF JU 卖出🔴 15,500股 @$461.0</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>Azure云增速受AI驱动加速，Copilot商业化打开企业AI应用市场。长期云+AI双轮驱动逻辑稳固。</div>
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">AMZN <span style="font-weight:400;font-size:13px;color:#555">亚马逊 · Amazon.com Inc.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-防守成长仓</span>
+                        <span class="val-badge val-mid">估值合理</span>
+                        <span class="analyst-tag">分析师：买入</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 AWS全球云计算第一，AI存储与算力基础设施风向标</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：英伟达（GPU）、自研Trainium芯片</span>
+                        <span class="detail-item">⬇ 下游：全球企业云客户</span>
+                        <span class="detail-item">⚔ 竞品：微软Azure、谷歌云</span>
+                        <span class="detail-item">🏰 护城河：云计算市占率第一约33%</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">持续偏空🔴 · 仍在下跌轨道，不建议追高 DIF=-6.126 DEA=-5.51</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=46.4 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#555;">K=33.5 D=25.4 J=49.7 正常</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$259.35 中轨$242.5 下轨$225.65 → 中轨下方（偏弱）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">0.69%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$181.52B (环比-14.9%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$30.25B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$7.59</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">51.8%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">16.7%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PE市盈率 ✅基本可靠（股价÷每股收益）</span><span style="color:#555;">31.6倍</span></div><div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">5.8倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#555;font-weight:500;">1.83 (合理，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">24.3%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">6.8%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#a32d2d;font-weight:500;">82% (历史高位⚠️)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#0f6e56;font-weight:500;">1.64 优质🟢（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#0f6e56;">$9.81B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#555;">53.3%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#555;">1.0%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Blackrock Inc.: 735.6M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 631.2M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">State Street Corporation: 390.5M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-01 HERRINGTON 卖出🔴 1,000股 @$266.2</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-22 ZAPOLSKY D 卖出🔴 15,450股 @$266.5</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-21 HERRINGTON 卖出🔴 6,370股 @$262.4</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>AWS云市场份额领先，AI工作负载驱动增速回升。自研Trainium芯片降低对英伟达依赖，提升利润率。</div>
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">GOOGL <span style="font-weight:400;font-size:13px;color:#555">谷歌 · Alphabet Inc.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-防守成长仓</span>
+                        <span class="val-badge val-mid">估值合理</span>
+                        <span class="analyst-tag">分析师：买入</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 谷歌云第三大云厂商，自研TPU芯片，Gemini大模型</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：自研TPU</span>
+                        <span class="detail-item">⬇ 下游：全球广告主、云企业客户</span>
+                        <span class="detail-item">⚔ 竞品：微软、亚马逊</span>
+                        <span class="detail-item">🏰 护城河：搜索广告垄断+自研AI芯片</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">持续偏空🔴 · 仍在下跌轨道，不建议追高 DIF=-6.561 DEA=-4.28</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=44.4 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#555;">K=32.7 D=32.9 J=32.3 正常</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$380.36 中轨$359.43 下轨$338.49 → 中轨下方（偏弱）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">0.55%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$109.90B (环比-3.5%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$62.58B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$13.12</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">62.4%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">56.9%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PE市盈率 ✅基本可靠（股价÷每股收益）</span><span style="color:#555;">27.0倍</span></div><div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">8.9倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#555;font-weight:500;">1.33 (合理，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">38.9%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">14.6%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#a32d2d;font-weight:500;">85% (历史高位⚠️)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#0f6e56;font-weight:500;">1.09 良好（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#0f6e56;">$27.92B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#0f6e56;">20.0%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#555;">1.5%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Blackrock Inc.: 447.0M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 378.3M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">FMR, LLC: 236.5M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-02-13 HENNESSY J 卖出🔴 600股 @$306.7</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-01-13 HENNESSY J 卖出🔴 600股 @$337.5</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2025-08-15 SHRIRAM KA 卖出🔴 26,000股 @$205.0</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>搜索广告现金流稳健，Gemini AI模型与Google Cloud增速加快。AI整合搜索巩固核心护城河。</div>
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">QCOM <span style="font-weight:400;font-size:13px;color:#555">高通 · Qualcomm Incorporated</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-观察仓</span>
+                        <span class="val-badge val-mid">估值合理</span>
+                        <span class="analyst-tag">分析师：无数据</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 手机端AI芯片Snapdragon霸主，车规级智能芯片，边缘AI算力</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：台积电（代工）</span>
+                        <span class="detail-item">⬇ 下游：三星、小米、汽车厂商</span>
+                        <span class="detail-item">⚔ 竞品：联发科、苹果自研芯片</span>
+                        <span class="detail-item">🏰 护城河：手机基带+AI芯片双垄断</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">持续偏空🔴 · 仍在下跌轨道，不建议追高 DIF=-2.393 DEA=2.4</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=38.8 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#555;">K=21.6 D=32.5 J=-0.2 正常</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$247.77 中轨$214.26 下轨$180.75 → 中轨下方（偏弱）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">1.9%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$10.60B (环比-13.5%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$7.37B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$9.30</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">53.8%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">69.5%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PE市盈率 ✅基本可靠（股价÷每股收益）</span><span style="color:#555;">20.3倍</span></div><div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">7.3倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#0f6e56;font-weight:500;">0.60 (低估🟢，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">36.1%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">12.7%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#555;font-weight:500;">60% (历史中位)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#0f6e56;font-weight:500;">1.44 优质🟢（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#0f6e56;">$9.59B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#555;">56.0%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#555;">4.7%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Blackrock Inc.: 106.0M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 69.3M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">State Street Corporation: 52.1M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-11 PALKHIWALA 卖出🔴 2,500股 @$197.4</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-21 GRECH PATR 卖出🔴 829股 @$201.8</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-20 GRECH PATR 卖出🔴 1,269股 @$nan</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>高通在移动芯片领域保持领先地位。AI端侧推理芯片为中长期增长点。</div>
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">COHR <span style="font-weight:400;font-size:13px;color:#555">高意 · Coherent Corp.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-观察仓</span>
+                        <span class="val-badge val-mid">估值合理</span>
+                        <span class="analyst-tag">分析师：无数据</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 CPO共封装光学、硅光子器件、高速光通信核心元器件</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：原材料供应商</span>
+                        <span class="detail-item">⬇ 下游：英伟达、数据中心交换机厂商</span>
+                        <span class="detail-item">⚔ 竞品：朗美通（LITE）</span>
+                        <span class="detail-item">🏰 护城河：CPO技术全球领先</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">持续偏空🔴 · 仍在下跌轨道，不建议追高 DIF=7.92 DEA=9.773</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=48.2 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#555;">K=46.6 D=50.0 J=39.8 正常</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$434.74 中轨$390.53 下轨$346.33 → 中轨上方（偏强）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">3.86%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$1.81B (环比+7.1%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$0.19B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$2.15</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">37.7%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">10.6%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PE市盈率 ✅基本可靠（股价÷每股收益）</span><span style="color:#555;">182.0倍</span></div><div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">7.2倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#0f6e56;font-weight:500;">0.92 (低估🟢，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">4.7%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">3.1%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#a32d2d;font-weight:500;">91% (历史高位⚠️)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#a32d2d;font-weight:500;">0.30 警示🔴（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#a32d2d;">$-0.20B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#0f6e56;">31.1%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#555;">5.4%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">FMR, LLC: 22.7M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Blackrock Inc.: 15.0M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 12.2M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-12 LUTHER SHE 卖出🔴 2,000股 @$373.0</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-11 XIA HOWARD 卖出🔴 2,000股 @$354.5</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-04-22 LUTHER SHE 卖出🔴 2,000股 @$351.0</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>光通信核心供应商，受益于AI数据中心光模块需求增长。长期逻辑与数据中心扩张挂钩。</div>
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">LITE <span style="font-weight:400;font-size:13px;color:#555">朗美通 · Lumentum Holdings Inc.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-观察仓</span>
+                        <span class="val-badge val-mid">估值合理</span>
+                        <span class="analyst-tag">分析师：无数据</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 高速光模块、CPO配套光组件，3D传感激光器</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：原材料供应商</span>
+                        <span class="detail-item">⬇ 下游：数据中心、苹果</span>
+                        <span class="detail-item">⚔ 竞品：高意（COHR）</span>
+                        <span class="detail-item">🏰 护城河：光模块+3D传感双赛道</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">持续偏空🔴 · 仍在下跌轨道，不建议追高 DIF=-16.552 DEA=-10.653</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=45.9 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#555;">K=32.8 D=31.9 J=34.8 正常</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$988.16 中轨$885.49 下轨$782.81 → 中轨下方（偏弱）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">7.13%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$0.81B (环比+21.5%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$0.14B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$5.96</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">44.2%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">17.8%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PE市盈率 ✅基本可靠（股价÷每股收益）</span><span style="color:#555;">142.9倍</span></div><div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">20.5倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#0f6e56;font-weight:500;">0.63 (低估🟢，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">22.8%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">2.9%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#a32d2d;font-weight:500;">80% (历史高位⚠️)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#0f6e56;font-weight:500;">1.03 良好（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#0f6e56;">$0.09B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#555;">111.4%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#a32d2d;">13.2%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Blackrock Inc.: 7.8M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">FMR, LLC: 7.2M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 4.6M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-02 HARRIS ISA 卖出🔴 1,416股 @$1000.1</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-29 HARRIS ISA 卖出🔴 4,000股 @$860.0</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-21 SMALL IAN  卖出🔴 4,954股 @$868.1</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>光纤通信核心器件供应商，AI数据中心建设带动光模块需求。行业景气度与云计算资本开支正相关。</div>
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">AXTI <span style="font-weight:400;font-size:13px;color:#555">AXT公司 · AXT Inc.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">C类-研究仓</span>
+                        <span class="val-badge val-mid">估值合理</span>
+                        <span class="analyst-tag">分析师：无数据</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 磷化铟（InP）衬底最上游原材料供应商，光芯片必需材料</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：磷、铟等稀有金属</span>
+                        <span class="detail-item">⬇ 下游：高意、朗美通等光芯片厂商</span>
+                        <span class="detail-item">⚔ 竞品：住友电工</span>
+                        <span class="detail-item">🏰 护城河：磷化铟供应寡头</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">持续偏空🔴 · 仍在下跌轨道，不建议追高 DIF=-7.971 DEA=-5.006</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=40.8 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#0f6e56;">K=15.1 D=19.3 J=6.8 超卖🟢</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$117.1 中轨$89.68 下轨$62.27 → 中轨下方（偏弱）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">9.85%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$0.03B (环比+16.9%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$-0.00B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$-0.33</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">29.6%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">-6.0%</span></div><div class="tech-row" style="color:#a32d2d;font-weight:500">⚠️ 本季亏损</div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">14.2倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#a32d2d;font-weight:500;">12.09 (高估⚠️，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">-5.0%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">-2.1%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#555;font-weight:500;">50% (历史中位)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#0f6e56;font-weight:500;">1.50 优质🟢（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#a32d2d;">$-0.03B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#0f6e56;">23.0%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#a32d2d;">12.1%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Jane Street Group, LLC: 2.4M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 2.3M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">E20 Capital Ltd: 2.1M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-15 CHANG DAVI 卖出🔴 8,333股 @$111.2</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-15 CHEN JESSE 卖出🔴 6,172股 @$115.2</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-12 CHEN JESSE 卖出🔴 22,000股 @$92.8</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>化合物半导体衬底供应商，受益于5G和光电子需求。长期看好GaAs和InP衬底在通信领域应用。</div>
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">GLW <span style="font-weight:400;font-size:13px;color:#555">康宁 · Corning Incorporated</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">C类-研究仓</span>
+                        <span class="val-badge val-mid">估值合理</span>
+                        <span class="analyst-tag">分析师：无数据</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 光学玻璃基板、光通信光纤全球龙头</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：二氧化硅等原材料</span>
+                        <span class="detail-item">⬇ 下游：电信运营商、数据中心</span>
+                        <span class="detail-item">⚔ 竞品：住友电工、藤仓</span>
+                        <span class="detail-item">🏰 护城河：光纤市占率全球第一</span>
+                    </div>
+                </div>
+                <span class="badge badge-bull">长线利好</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">持续偏多🟢 · 已在上涨轨道，动能稳定 DIF=12.26 DEA=6.03</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=69.2 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#a32d2d;">K=85.4 D=75.6 J=105.0 超买🔴</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#a32d2d;">上轨$236.96 中轨$194.43 下轨$151.9 → 触及上轨⚠️（可能超买回调）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">2.53%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$4.14B (环比-1.7%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$0.37B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$2.08</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">36.9%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">9.0%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PE市盈率 ✅基本可靠（股价÷每股收益）</span><span style="color:#555;">122.9倍</span></div><div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">19.6倍</span></div><div class="tech-row"><span class="tech-label">PEG成长估值 ⚠️成长率预测值，仅供参考</span><span style="color:#555;font-weight:500;">1.73 (合理，成长股<1为低估)</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">16.7%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">5.4%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#a32d2d;font-weight:500;">100% (历史高位⚠️)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#0f6e56;font-weight:500;">1.61 优质🟢（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#0f6e56;">$0.61B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#555;">80.4%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#555;">3.1%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Blackrock Inc.: 66.7M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 50.5M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">State Street Corporation: 36.3M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-09 WEEKS WEND 卖出🔴 100,000股 @$186.5</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-22 AMIN JAYMI 卖出🔴 27,395股 @$192.1</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-15 NELSON AVE 卖出🔴 20,000股 @$195.9</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>康宁玻璃基板可用于高端AI服务器，光纤需求随数据中心扩张持续上升。双重受益于AI基础设施建设浪潮。</div>
+            <div class="news-section">
+            <div class="news-item">
+                <div class="dot dot-bull"></div>
+                <div class="news-text">康宁股价大涨15.67%，市场将其定位为AI数据中心玻璃基板和光纤潜在受益者
+                    <div class="news-tag tag-bull">短期利好</div>
+                </div>
+            </div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">HMTLF <span style="font-weight:400;font-size:13px;color:#555">SK海力士 · SK Hynix Inc.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-ADR仓</span>
+                        
+                        <span class="analyst-tag">分析师：无数据</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 全球HBM高带宽存储芯片第一，英伟达H100/H200最大HBM供应商</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：硅晶圆、化学原材料</span>
+                        <span class="detail-item">⬇ 下游：英伟达、AMD</span>
+                        <span class="detail-item">⚔ 竞品：三星、美光</span>
+                        <span class="detail-item">🏰 护城河：HBM市占率约50%+</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">EMCMY <span style="font-weight:400;font-size:13px;color:#555">台光电 · Elite Material Co., Ltd.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-ADR仓</span>
+                        
+                        <span class="analyst-tag">分析师：无数据</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 高端CCL覆铜板、ABF载板基材台湾龙头</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：铜箔、玻纤布</span>
+                        <span class="detail-item">⬇ 下游：台积电封装、AI服务器PCB厂商</span>
+                        <span class="detail-item">⚔ 竞品：南亚塑胶、松下</span>
+                        <span class="detail-item">🏰 护城河：高端ABF基材台湾最大供应商</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">IBIDY <span style="font-weight:400;font-size:13px;color:#555">揖斐电 · Ibiden Co., Ltd.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-ADR仓</span>
+                        
+                        <span class="analyst-tag">分析师：无数据</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 ABF高端封装载板全球最大供应商，CoWoS先进封装刚需材料</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：铜箔、树脂等原材料</span>
+                        <span class="detail-item">⬇ 下游：台积电CoWoS封装、英特尔封装</span>
+                        <span class="detail-item">⚔ 竞品：新光电气（SHEGF）</span>
+                        <span class="detail-item">🏰 护城河：ABF载板全球市占率约40%</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">SHEGF <span style="font-weight:400;font-size:13px;color:#555">新光电气 · Shinko Electric Industries Co., Ltd.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-ADR仓</span>
+                        
+                        <span class="analyst-tag">分析师：无数据</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 ABF载板厂商，揖斐电直接竞品</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：铜箔、树脂等原材料</span>
+                        <span class="detail-item">⬇ 下游：台积电、英特尔封装</span>
+                        <span class="detail-item">⚔ 竞品：揖斐电（IBIDY）</span>
+                        <span class="detail-item">🏰 护城河：ABF载板全球第二</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="news-section"><div style="color:#aaa;font-size:13px;padding:8px 0">今日暂无重要新闻，建议持续关注上一条动态</div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">SPCX <span style="font-weight:400;font-size:13px;color:#555">SpaceX · Space Exploration Technologies Corp.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-航天仓</span>
+                        
+                        <span class="analyst-tag">分析师：无数据</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 全球商业航天绝对龙头，Starlink卫星互联网+火箭发射+太空AI算力</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：航天原材料供应商</span>
+                        <span class="detail-item">⬇ 下游：NASA、美国军方、全球Starlink用户</span>
+                        <span class="detail-item">⚔ 竞品：蓝色起源、火箭实验室</span>
+                        <span class="detail-item">🏰 护城河：火箭回收复用技术垄断</span>
+                    </div>
+                </div>
+                <span class="badge badge-neutral">短期中性</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                
+                
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$4.69B (环比+15.4%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$-4.28B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$-0.67</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">49.1%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">-91.1%</span></div><div class="tech-row" style="color:#a32d2d;font-weight:500">⚠️ 本季亏损</div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">27.6倍</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#a32d2d;font-weight:500;">-0.37 警示🔴（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#555;">73.6%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#555;">0.4%</span></div>
+                
+                
+                
+                
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>商业航天核心标杆，卫星服务和轨道业务长期前景广阔。IPO提升市场对商业航天领域整体关注度。</div>
+            <div class="news-section">
+            <div class="news-item">
+                <div class="dot dot-neutral"></div>
+                <div class="news-text">SpaceX IPO首日创下180万份合约交易历史记录，打破Meta前纪录
+                    <div class="news-tag tag-neutral">短期中性</div>
+                </div>
+            </div></div>
+        </div>
+        <div class="stock-card">
+            <div class="stock-header">
+                <div style="flex:1">
+                    <div class="stock-name">ASTS <span style="font-weight:400;font-size:13px;color:#555">AST SpaceMobile · AST SpaceMobile Inc.</span></div>
+                    <div class="stock-meta">
+                        <span class="sector-tag">B类-航天仓</span>
+                        <span class="val-badge val-high">估值高位</span>
+                        <span class="analyst-tag">分析师：无数据</span>
+                    </div>
+                    <div class="stock-meta"><span class="meta-item">📌 BlueBird低轨卫星星座，全球首家直连普通手机的卫星宽带服务商</span></div>
+                    <div class="stock-detail">
+                        <span class="detail-item">⬆ 上游：SpaceX（发射服务）</span>
+                        <span class="detail-item">⬇ 下游：AT&T、Verizon、沃达丰</span>
+                        <span class="detail-item">⚔ 竞品：Starlink直连手机服务</span>
+                        <span class="detail-item">🏰 护城河：直连手机专利技术</span>
+                    </div>
+                </div>
+                <span class="badge badge-bull">长线利好</span>
+            </div>
+            
+            <div class="tech-block">
+                <div class="tech-title">技术面 · 财务面 · 估值 · 持仓动态</div>
+                <div class="tech-row"><span class="tech-label">MACD动能方向 ✅自算可靠</span><span style="color:#a32d2d;font-weight:500;">持续偏空🔴 · 仍在下跌轨道，不建议追高 DIF=-5.236 DEA=-3.584</span></div><div class="tech-row"><span class="tech-label">RSI超买超卖 ✅自算可靠</span><span style="color:#555;">RSI=46.9 正常区间</span></div><div class="tech-row"><span class="tech-label">KDJ短期拐点 ✅自算可靠</span><span style="color:#555;">K=39.0 D=20.0 J=77.1 正常</span></div><div class="tech-row"><span class="tech-label">布林带位置 ✅自算可靠</span><span style="color:#555;">上轨$115.54 中轨$87.72 下轨$59.89 → 中轨下方（偏弱）</span></div><div class="tech-row"><span class="tech-label">换手率 ✅实时准确</span><span style="color:#555;">10.75%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">营收(最新季) ⚠️yfinance季报可能滞后</span><span style="color:#555;">$0.01B (环比-72.9%)</span></div><div class="tech-row"><span class="tech-label">净利润 ⚠️yfinance季报可能滞后</span><span style="color:#555;">$-0.19B</span></div><div class="tech-row"><span class="tech-label">EPS每股收益 ⚠️部分股票数据存疑</span><span style="color:#555;">$-2.19</span></div><div class="tech-row"><span class="tech-label">毛利率 ⚠️yfinance季报数据</span><span style="color:#555;">20.9%</span></div><div class="tech-row"><span class="tech-label">净利率 ⚠️yfinance季报数据</span><span style="color:#555;">-1296.3%</span></div><div class="tech-row" style="color:#a32d2d;font-weight:500">⚠️ 本季亏损</div>
+                <div class="tech-divider"></div>
+                <div class="tech-row"><span class="tech-label">PB市净率 ✅基本可靠（股价÷净资产）</span><span style="color:#555;">12.5倍</span></div><div class="tech-row"><span class="tech-label">ROE净资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;font-weight:500;">-37.8%</span></div><div class="tech-row"><span class="tech-label">ROA总资产收益率 ⚠️yfinance数据，基本可靠</span><span style="color:#555;">-6.3%</span></div><div class="tech-row"><span class="tech-label">5年股价历史分位 ✅数据可靠</span><span style="color:#555;font-weight:500;">65% (历史中位)</span></div><div class="tech-row"><span class="tech-label">现金质量比率 ⚠️yfinance季报计算</span><span style="color:#a32d2d;font-weight:500;">0.19 警示🔴（>1盈利质量高）</span></div><div class="tech-row"><span class="tech-label">自由现金流 ✅基本可靠</span><span style="color:#a32d2d;">$-1.41B</span></div><div class="tech-row"><span class="tech-label">负债权益比 ✅基本可靠</span><span style="color:#555;">112.4%</span></div><div class="tech-row"><span class="tech-label">空头比例 ✅基本可靠（做空压力）</span><span style="color:#a32d2d;">21.0%</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">前3大机构持仓</div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Rakuten Group, Inc.: 31.0M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Blackrock Inc.: 14.5M股 (占比缺失⚠️)</span></div><div class="tech-row"><span class="tech-label" style="width:auto;flex:1">Vanguard Capital Management LLC: 11.5M股 (占比缺失⚠️)</span></div>
+                <div class="tech-divider"></div>
+                <div class="tech-row" style="font-weight:500;color:#333">内部人近期交易</div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-11 JOHNSON AN 卖出🔴 45,809股 @$93.8</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-06-05 YAO HUIWEN 卖出🔴 40,000股 @$96.4</span></div><div class="tech-row"><span style="font-size:11px;color:#a32d2d">2026-05-20 JOHNSON AN 卖出🔴 5,000股 @$90.2</span></div>
+            </div>
+            <div class="ai-advice"><span class="ai-icon">🤖</span>轨道卫星直连手机通信技术验证持续推进，商业星座部署更近一步。但连续亏损且净利润恶化，需高度警惕财务风险。</div>
+            <div class="news-section">
+            <div class="news-item">
+                <div class="dot dot-bull"></div>
+                <div class="news-text">AST SpaceMobile成功发射BlueBird卫星并确认工作正常，股价大涨21.44%
+                    <div class="news-tag tag-bull">短期利好</div>
+                </div>
+            </div></div>
+        </div>
+    <div class="section-title">持仓对比表格</div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th style="width:15%">个股</th><th style="width:28%">今日核心催化</th><th style="width:28%">主要风险</th><th style="width:29%">持仓逻辑</th></tr></thead>
+            <tbody>
+        <tr>
+            <td><strong>NVDA</strong><br><span style="color:#888;font-size:12px">英伟达</span></td>
+            <td>三星与SK海力士启动8800亿美元AI投资计划间接利好英伟达芯片需求</td>
+            <td>估值偏高，内部人频繁减持，短线资金持续流出</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>AVGO</strong><br><span style="color:#888;font-size:12px">博通</span></td>
+            <td>AI网络芯片与定制ASIC需求持续增长</td>
+            <td>估值偏高，需观察下季度指引</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>TSM</strong><br><span style="color:#888;font-size:12px">台积电</span></td>
+            <td>7月16日财报临近，先进封装技术受关注</td>
+            <td>地缘政治风险与产能扩张节奏不确定性</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>MU</strong><br><span style="color:#888;font-size:12px">美光科技</span></td>
+            <td>HBM高带宽内存需求随AI服务器扩张持续增长</td>
+            <td>存储周期波动与库存调整风险</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>VRT</strong><br><span style="color:#888;font-size:12px">维谛技术</span></td>
+            <td>AI数据中心电力与散热基础设施需求旺盛</td>
+            <td>估值偏高，增速预期已部分反映在股价中</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>MRVL</strong><br><span style="color:#888;font-size:12px">迈威尔科技</span></td>
+            <td>定制AI芯片与数据中心互联业务加速</td>
+            <td>非AI业务复苏节奏偏慢</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>TSLA</strong><br><span style="color:#888;font-size:12px">特斯拉</span></td>
+            <td>7月23日财报临近，自动驾驶与机器人业务进展受关注</td>
+            <td>汽车销量增速放缓与竞争加剧</td>
+            <td class="warn">需关注</td>
+        </tr>
+        <tr>
+            <td><strong>ETN</strong><br><span style="color:#888;font-size:12px">伊顿</span></td>
+            <td>电气化与数据中心电力基础设施需求持续</td>
+            <td>工业周期波动与估值偏高</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>MSFT</strong><br><span style="color:#888;font-size:12px">微软</span></td>
+            <td>Azure云与AI Copilot商业化持续推进</td>
+            <td>AI投入回报周期较长，资本开支压力</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>AMZN</strong><br><span style="color:#888;font-size:12px">亚马逊</span></td>
+            <td>AWS云业务AI工作负载增长与自研芯片推进</td>
+            <td>零售业务利润率波动与竞争</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>GOOGL</strong><br><span style="color:#888;font-size:12px">谷歌</span></td>
+            <td>AI搜索整合与云业务增长</td>
+            <td>反垄断诉讼与广告市场竞争</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>QCOM</strong><br><span style="color:#888;font-size:12px">高通</span></td>
+            <td>无近期催化</td>
+            <td>手机市场周期波动</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>COHR</strong><br><span style="color:#888;font-size:12px">高意</span></td>
+            <td>无近期催化</td>
+            <td>光通信市场竞争加剧</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>LITE</strong><br><span style="color:#888;font-size:12px">朗美通</span></td>
+            <td>无近期催化</td>
+            <td>光模块需求波动</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>AXTI</strong><br><span style="color:#888;font-size:12px">AXT公司</span></td>
+            <td>无近期催化</td>
+            <td>化合物半导体需求周期性</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>GLW</strong><br><span style="color:#888;font-size:12px">康宁</span></td>
+            <td>AI数据中心玻璃基板和光纤需求推动股价大涨15.67%</td>
+            <td>涨幅过快触及布林带上轨，短期回调压力</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>HMTLF</strong><br><span style="color:#888;font-size:12px">SK海力士</span></td>
+            <td>无近期催化</td>
+            <td>日本半导体设备出口限制政策不确定性</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>EMCMY</strong><br><span style="color:#888;font-size:12px">台光电</span></td>
+            <td>无近期催化</td>
+            <td>日本半导体设备周期波动</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>IBIDY</strong><br><span style="color:#888;font-size:12px">揖斐电</span></td>
+            <td>无近期催化</td>
+            <td>光刻胶市场竞争加剧</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>SHEGF</strong><br><span style="color:#888;font-size:12px">新光电气</span></td>
+            <td>无近期催化</td>
+            <td>日本半导体设备出口管制风险</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>SPCX</strong><br><span style="color:#888;font-size:12px">SpaceX</span></td>
+            <td>IPO首日创180万份合约交易历史纪录，市场关注度极高</td>
+            <td>市场炒作情绪浓厚，FOMO驱动交易量需冷静观察</td>
+            <td class="ok">完好</td>
+        </tr>
+        <tr>
+            <td><strong>ASTS</strong><br><span style="color:#888;font-size:12px">AST SpaceMobile</span></td>
+            <td>BlueBird卫星成功发射并确认工作正常，股价单日涨21.44%</td>
+            <td>连续亏损净利润急剧恶化，盈利远未转正</td>
+            <td class="warn">需关注</td>
+        </tr></tbody>
+        </table>
+    </div>
+    <div class="section-title">今日总体风控结论</div>
+    <div class="conclusion">
+        <strong>持仓健康度：</strong>良好<br><br>
+        持仓整体健康，但需关注NVDA内部人减持及短线资金流出信号
+    </div>
+    <div class="section-title">完整分析原文</div>
+    <div class="full-analysis">═══════════════════════════  
+**第一部分：今日重要新闻动态**  
+═══════════════════════════  
+逐只列出有新闻的股票：  
+
+**SPCX（SpaceX）【航天仓】**  
+- **新闻内容**：SpaceX昨日IPO首日创下1.8百万份合约交易的历史记录，打破了Meta（脸书母公司）的前纪录，这表明市场对SpaceX的认知度和投资热情极高。Yahoo Finance报道称零售投资者的"FOMO"（错失恐惧情绪）是交易量飙升的关键驱动力。  
+- **为什么跟这只股票有关**：作为航天部门的核心标杆，SpaceX的IPO无疑提升了市场对于商业航天领域的关注，同时也强化了对其未来卫星服务和轨道业务的信心。  
+- **标注**：【短期中性】【市场炒作情绪浓厚，建议冷静观察】  
+
+**ASTS（AST SpaceMobile）【航天仓】**  
+- **新闻内容**：AST SpaceMobile成功发射新的BlueBird卫星并确认其工作正常，股价当天上涨21.44%。公司表示这距离完成商业立体星座部署更进一步。  
+- **为什么跟这只股票有关**：ASTS的业务核心与轨道卫星通信有关，每次成功发射对提高市场认可和推动股价上涨密切相关。  
+- **标注**：【短期利好】【长期需观察盈利能力】  
+
+**NVDA（英伟达）【核心仓】**  
+- **新闻内容**：三星与SK海力士在韩国启动大规模AI投资计划，总投入约8800亿美元。此新闻间接与英伟达相关，因为其GPU芯片在AI服务器市场占据绝对主导地位。  
+- **为什么跟这只股票有关**：三星与SK海力士投资AI领域，对英伟达未来芯片需求形成正面支持。  
+- **标注**：【长线利好】【AI发展仍处于加速阶段】  
+
+**GLW（康宁公司）【研究仓】**  
+- **新闻内容**：康宁股价大涨15.67%，触及布林带上轨。市场将其定位为AI数据中心玻璃基板和光纤的潜在受益者。  
+- **为什么跟这只股票有关**：康宁的玻璃基板能够用于高端AI服务器。同时，光纤需求随着数据中心扩张而上升。  
+- **标注**：【短期利好】【持续关注玻璃基板与光纤需求】  
+
+═══════════════════════════  
+**第二部分：财报+技术+资金综合解读**  
+═══════════════════════════  
+逐只分析持仓重要个股：  
+
+**NVDA（英伟达）**  
+- **财报数据**：  
+  营收：$81.61B（同比+85.2% | 环比+19.8%）  
+  净利润：$58.32B（环比+35.8%）  
+  EPS：$6.53 | 毛利率：74.9% | 净利率：71.5%  
+  ROE：33.1% | ROA：25.0%  
+- **估值数据**：PE 29.9倍 | PS 18.6倍 | 近5年股价分位：82%（偏高）  
+- **资金流向**：主力近3日净流出$2.18B，散户资金流向偏空  
+- **技术面**：MACD仍在空头区间 | RSI 37.5（正常） | KDJ超卖 | 布林带中轨下方，偏弱  
+- **三大利好看点**：①市占率80%稳固AI服务器地位；②财报业绩远超预期；③日韩AI投资间接利好  
+- **三大风险点**：①估值偏高；②短线资金流出；③近期内部人频繁减持信号  
+- **业绩判断**：超预期，公司AI芯片业务高速增长，但需注意估值压力  
+- ⚠️避雷红线：虽盈利改善明显，但内部交易频繁需警惕  
+- **操作建议**：继续持有，长期逻辑保持完好，但避免追高  
+
+**ASTS（AST SpaceMobile）**  
+- **财报数据**：  
+  营收：$0.01B（同比+1952.2% | 环比-72.9%）  
+  净利润：$-0.19B（环比-158.2%）  
+  EPS：$-1.80 | 毛利率：20.9% | 净利率：-1296.3%  
+- **估值数据**：PE不可用（亏损） | PS偏高 | 股价触布林带中轨附近（弱势）  
+- **技术面**：MACD空头信号 | RSI正常区间 | KDJ偏中性  
+- **三大利好看点**：①BlueBird卫星技术再次验证；②国际业务规划加速；③短线换手率高（10.75%），反映活跃度良好  
+- **三大风险点**：①连续亏损；②盈利远未转正；③竞争环境严峻  
+- **业绩判断**：符合市场对短期技术突破的预期，但财务状况不及预期  
+- ⚠️避雷红线：连续亏损，且净利润恶化需高度警惕  
+- **操作建议**：关注，可减持部分涨幅较高仓位以规避亏损扩大风险  
+
+═══════════════════════════  
+**第三部分：持仓健康度评分**  
+═══════════════════════════  
+
+**【A类核心仓-长线逻辑校验】**  
+
+**NVDA（英伟达）**  
+- 1-3年成长逻辑是否完好：是  
+- 今日有无影响长线逻辑的重大变化：无  
+- 内部人交易信号：频繁卖出🔴  
+- 机构动向：观望或流出，资金近3日持续流出🔴  
+- **长线持有结论**：继续持有，但需关注内部人卖出及资金流出动态  
+
+**【B类航天仓-中线评分】**  
+
+**SPCX（SpaceX）**  
+- 行业景气度：合格（商业航天持续加速）  
+- 近期财报/运营数据：IPO无财报数据，但市场潜力巨大  
+- 股价资金位置：正常（偏强，非高位但需关注情绪驱动）  
+- 技术面信号：偏多（短线上涨迅速，但需观察量价匹配）  
+- 短期催化：有（IPO带来关注点）  
+- 分析师评级：无数据，机构态度偏买入  
+- **中线综合判定**：继续持有，关注蓝筹IPO阶段动态  
+
+═══════════════════════════  
+**第四部分：风险专项排查**  
+═══════════════════════════  
+列出新增风险：  
+
+**ASTS（AST SpaceMobile）**：连续亏损$-0.19B，净利润急剧恶化⚠️  
+
+═══════════════════════════  
+**第五部分：后续跟踪清单**  
+═══════════════════════════  
+按时间排序：  
+
+- **TSM（台积电）**：7月16日财报，重点关注先进封装技术对AI芯片的支持  
+- **TSLA（特斯拉）**：7月23日财报，判断实际自动驾驶盈利贡献  
+- **SPCX（SpaceX）**：持续观察IPO炒作情绪改变  
+
+═══════════════════════════  
+**第六部分：今日总结**  
+═══════════════════════════  
+- **整体市场情绪**：偏乐观  
+- **持仓整体健康度**：良好，但需关注高位及内部人减持信号  
+- **今日最重要的一件事**：SpaceX IPO资金涌入与商业航天市场认知升温  
+- **明日重点关注**：高位回调风险（观察NVDA估值与资金动向）  </div>
+</div>
+</body>
+</html>
